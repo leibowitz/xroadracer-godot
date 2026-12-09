@@ -18,6 +18,8 @@ var _selection := 0
 var _selector: TextureRect = null
 var _item_labels: Array = []
 var _background: TextureRect = null
+var _error_label: Label = null
+var _error_ms := 0.0
 
 
 func _ready() -> void:
@@ -31,6 +33,13 @@ func _ready() -> void:
 	_selector.modulate = Color(1, 1, 1, 210.0 / 255.0)
 	_selector.set_size(Vector2(105, 27))
 	add_child(_selector)
+	_error_label = Label.new()
+	_error_label.add_theme_font_override("font", _font)
+	_error_label.add_theme_font_size_override("font_size", 12)
+	_error_label.add_theme_color_override("font_color", Color.YELLOW)
+	_error_label.position = Vector2(10, 450)
+	_error_label.hide()
+	add_child(_error_label)
 	_set_items(["Single Player", "Custom Maps", "Quit"], "principal")
 
 
@@ -92,6 +101,13 @@ func _enter_selection() -> void:
 			return
 		var map_id := str(_items[_selection])
 		var kind := MapData.MAP_TYPE_STATIC if _mode == "single" else MapData.MAP_TYPE_CUSTOM
+		# The C loader fails on maps whose data files are missing; stay
+		# on the menu with a readable error instead of starting a broken race.
+		if MapData.load_map(map_id, kind) == null:
+			_error_label.text = "Cannot load map: %s" % map_id
+			_error_label.show()
+			_error_ms = 0.0
+			return
 		var race_scene: PackedScene = load("res://scenes/race.tscn")
 		var race = race_scene.instantiate()
 		race.map_id = map_id
@@ -99,6 +115,13 @@ func _enter_selection() -> void:
 		get_tree().root.add_child(race)
 		get_tree().current_scene = race
 		queue_free()
+
+
+func _process(delta: float) -> void:
+	if _error_label != null and _error_label.visible:
+		_error_ms += delta * 1000.0
+		if _error_ms > 2000.0:
+			_error_label.hide()
 
 
 func _quit() -> void:

@@ -4,10 +4,6 @@
 set -eu
 DIR=$(dirname "$0")
 GODOT=""
-if [ -f "$DIR/tools/Godot_v4.5-stable_linux.x86_64.zip" ]; then
-  echo "The Godot zip in tools/ is not the extracted binary; extract it first." >&2
-  exit 1
-fi
 for candidate in "$DIR/tools/Godot_v4.5-stable_linux.x86_64" "$DIR/tools/godot" "$DIR/godot"; do
   if [ -x "$candidate" ]; then GODOT="$candidate"; break; fi
 done

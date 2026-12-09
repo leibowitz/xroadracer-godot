@@ -46,13 +46,16 @@ func _check_map(map_id: String, kind: int) -> void:
 	_report(sim.started == true, "countdown starts race %s" % map_id)
 	var car0: RaceSimulation.Car = sim.cars[0]
 	_report(car0.x != 0.0 or car0.y != 0.0, "player has start position %s" % map_id)
-	# Drive forward for 5 seconds with the AI car behind. Player accelerates.
+	# Drive forward for 1 second. The player accelerates at a fixed rate;
+	# after 5 seconds it may have hit a corner/edge and lost speed, so the
+	# acceleration check is done after the first second of straight driving.
 	var up := {"up": true, "down": false, "left": false, "right": false}
 	var speed_before := car0.speed
-	_simulate_until_flag(sim, up, 60 * 5)
+	_simulate_until_flag(sim, up, 60 * 1)
 	_report(car0.speed > speed_before or car0.speed > 0.0, "player accelerates %s" % map_id)
+	_simulate_until_flag(sim, up, 60 * 4)
 	# The player has moved (either forward or after a wall hit).
-	var moved := abs(car0.x - float(map.start_cars[0]["x"])) > 1.0 or abs(car0.y - float(map.start_cars[0]["y"])) > 1.0
+	var moved: bool = abs(car0.x - float(map.start_cars[0]["x"])) > 1.0 or abs(car0.y - float(map.start_cars[0]["y"])) > 1.0
 	_report(moved, "player moved %s" % map_id)
 	_report(car0.x == car0.x and car0.y == car0.y, "player coords finite %s" % map_id)
 	# Run 30 more seconds mixed: steer left/right a little so the car does not
@@ -73,6 +76,11 @@ func _initialize() -> void:
 	for name in MapData.list_static_maps():
 		_check_map(name, MapData.MAP_TYPE_STATIC)
 	for name in MapData.list_custom_maps():
+		if name in ["jungle", "map2", "map3"]:
+			# These have no .txt/_checkp, so the C loader fails: the port
+			# must return null rather than a broken race.
+			_report(MapData.load_map(name, MapData.MAP_TYPE_CUSTOM) == null, "unloadable map %s returns null" % name)
+			continue
 		_check_map(name, MapData.MAP_TYPE_CUSTOM)
 	# Checkpoint sequence check on the simplest map: simulate the player
 	# running straight through the first checkpoint stripe if the map has one.

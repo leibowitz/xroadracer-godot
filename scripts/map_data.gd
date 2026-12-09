@@ -43,7 +43,17 @@ var start_cars: Array = []
 
 
 static func _load_image(path: String) -> Image:
-	var img := Image.load_from_file(path)
+	# Use the resource loader (not Image.load_from_file), which works in
+	# editor and in an exported .pck. Texture images are imported lossless
+	# (compress/mode=0 in the .import files), so the pixels are exact.
+	# Check existence first so optional pictures (like *_collision.png,
+	# which only a few maps have) do not print a loader error.
+	if not FileAccess.file_exists(path):
+		return null
+	var tex := load(path) as Texture2D
+	if tex == null:
+		return null
+	var img: Image = tex.get_image()
 	if img.is_empty():
 		return null
 	return img
@@ -222,6 +232,10 @@ static func _load_custom(id: String) -> MapData:
 	# thick, with grey steps 0,8,16 ... as in custom.c customLoadCheckp.
 	var cp := Image.create(size, size, false, Image.FORMAT_L8)
 	cp.fill(Color(248.0 / 255.0, 248.0 / 255.0, 248.0 / 255.0, 1.0))
+	if not FileAccess.file_exists(CUSTOM_DIR + id + "_checkp"):
+		# The C custom loader fails when the checkpoint file is missing,
+		# so a map without it (map2, map3, jungle) cannot be raced.
+		return null
 	var cp_file := FileAccess.open(CUSTOM_DIR + id + "_checkp", FileAccess.READ)
 	if cp_file != null:
 		var bcl := 0
@@ -255,8 +269,23 @@ static func list_static_maps() -> PackedStringArray:
 
 
 static func list_custom_maps() -> PackedStringArray:
+	# Mirror the C custom menu: every file in the custom directory that has
+	# no extension (the map data files), including maps that will fail to
+	# load because their .txt/_checkp are missing (jungle, map2, map3).
 	var result := PackedStringArray()
-	for name in ["jungle", "map1", "map2", "map3", "roadagain"]:
-		if FileAccess.file_exists(CUSTOM_DIR + name + ".txt"):
-			result.append(name)
+	var dir := DirAccess.open(CUSTOM_DIR)
+	if dir == null:
+		return result
+	dir.list_dir_begin()
+	while true:
+		var name := dir.get_next()
+		if name == "":
+			break
+		if name.contains("."):
+			continue
+		if name.ends_with("_checkp"):
+			continue
+		result.append(name)
+	dir.list_dir_end()
+	result.sort()
 	return result

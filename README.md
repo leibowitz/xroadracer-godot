@@ -8,20 +8,20 @@ reference. The actual Godot project lives in this directory
 
 ## How to run
 
-Requires the Godot 4.5 binary. The user-supplied file in
-[tools/](/home/gmoschini/xroadracer-task/tools/) was empty (0 bytes), so
-download the binary yourself and place it there or anywhere on your PATH:
-
-```
-unzip Godot_v4.5-stable_linux.x86_64.zip
-```
+Requires the Godot 4.5 binary (`4.5.stable.official.876b29033`), which
+the user supplied in [tools/](/home/gmoschini/xroadracer-task/tools/) (the
+first upload was empty and was replaced by a valid 66 MB zip). It is also
+available at the Godot website; if you run the game outside this folder,
+download it there and place it on your PATH.
 
 Then run:
 
 ```
+./run.sh                            # uses tools/Godot_v4.5-stable_linux.x86_64 if present
 godot --path .                      # opens the game
 godot --path . --editor scenes/main.tscn   # opens the project in the editor
 godot --path . scenes/editor.tscn   # opens the track editor directly
+godot --main-pack export/xroadracer.pck   # runs the exported pack without the project
 ```
 
 A headless simulation check (no window) is in
@@ -108,6 +108,11 @@ Improvements over bugs in the original:
 - Custom maps can be built from the C tiles in the port's race path for
   `roadagain` (its piece numbers go up to 12, but the C code only loaded
   6 tiles and read out of bounds).
+- The custom menu lists every file in `assets/maps/custom` (`jungle`,
+  `map1`, `map2`, `map3`, `roadagain`) like the C custom menu. Only
+  `map1` and `roadagain` have the `.txt` and `_checkp` files the C
+  loader requires, so only those two can be raced; selecting `jungle`,
+  `map2` or `map3` shows "Cannot load map" and stays on the menu.
 - Custom maps have no `_road.png` in the C data, so the AI car stayed still;
   the port builds a road mask from the composited tiles (grey = road) so
   the computer car drives.
@@ -137,6 +142,9 @@ No sound was added: the original has no sound engine either.
 | [scripts/editor.gd](/home/gmoschini/xroadracer-task/scripts/editor.gd) | Editor logic |
 | [scripts/debug_overlay.gd](/home/gmoschini/xroadracer-task/scripts/debug_overlay.gd) | AI sight-ray overlay |
 | [tests/run_headless_test.gd](/home/gmoschini/xroadracer-task/tests/run_headless_test.gd) | Headless simulation test |
+| [tests/playtest.gd](/home/gmoschini/xroadracer-task/tests/playtest.gd) | Interactive playthrough test (real key events) |
+| [export_presets.cfg](/home/gmoschini/xroadracer-task/export_presets.cfg) | Export preset (Linux); the `include_filter` keeps the map `.txt` / `_checkp` files in the export |
+| [export/xroadracer.pck](/home/gmoschini/xroadracer-task/export/xroadracer.pck) | Exported pack: `godot --main-pack export/xroadracer.pck` |
 | [assets/](/home/gmoschini/xroadracer-task/assets/) | Assets from `original/data` (converted for Godot) |
 | [original/](/home/gmoschini/xroadracer-task/original/) | Original C/SDL source (untouched) |
 

@@ -303,15 +303,16 @@ func _check_collision_map() -> bool:
 	var hit_any := false
 	if map_data.collision_bytes.is_empty():
 		return false
-	for car in cars:
+	for raw_car in cars:
+		var car: Car = raw_car
 		var rad := car.rotation * PI / 180.0
 		var cos_v := cos(rad)
 		var sin_v := sin(rad)
 		var hit := false
 		for off in collision_offsets:
 			var local: Vector2 = off
-			var wx := car.x + local.x * cos_v - local.y * sin_v
-			var wy := car.y + local.x * sin_v + local.y * cos_v
+			var wx: float = car.x + local.x * cos_v - local.y * sin_v
+			var wy: float = car.y + local.x * sin_v + local.y * cos_v
 			if _has_collision_at(int(round(wx)), int(round(wy))):
 				hit = true
 				break

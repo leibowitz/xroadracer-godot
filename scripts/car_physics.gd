@@ -38,7 +38,7 @@ static func orientation(p: Vector2, q: Vector2, r: Vector2) -> int:
 
 
 static func _convex_next(p: Vector2, list_arr: Array) -> Vector2:
-	var next_point := list_arr[0]
+	var next_point: Vector2 = list_arr[0]
 	for tmp in list_arr:
 		if tmp != list_arr[0]:
 			if next_point == p or orientation(p, tmp, next_point) == 2:
@@ -49,14 +49,14 @@ static func _convex_next(p: Vector2, list_arr: Array) -> Vector2:
 static func convex_hull(points: Array) -> Array:
 	if points.is_empty():
 		return []
-	var left_most := points[0]
+	var left_most: Vector2 = points[0]
 	var xmin := 1e30
 	for tmp in points:
 		if tmp.x < xmin:
 			xmin = tmp.x
 			left_most = tmp
 	var result := []
-	var next_point := left_most
+	var next_point: Vector2 = left_most
 	var last: Vector2
 	var i := 0
 	while next_point != null and i < 10:
@@ -159,13 +159,13 @@ static func convex_polygons_overlap(a: Array, b: Array) -> bool:
 			var min_a := 1e30
 			var max_a := -1e30
 			for pt in a:
-				var proj := pt.dot(axis)
+				var proj: float = (pt as Vector2).dot(axis)
 				min_a = min(min_a, proj)
 				max_a = max(max_a, proj)
 			var min_b := 1e30
 			var max_b := -1e30
 			for pt in b:
-				var proj := pt.dot(axis)
+				var proj: float = (pt as Vector2).dot(axis)
 				min_b = min(min_b, proj)
 				max_b = max(max_b, proj)
 			if max_a < min_b or max_b < min_a:

@@ -33,6 +33,8 @@ var _hud_icons := {}
 var _light_rect: TextureRect = null
 var _light_textures := {}
 var _finished_banner: Label = null
+var _load_failed := false
+var _load_failed_ms := 0.0
 
 
 func _ready() -> void:
@@ -44,6 +46,7 @@ func _ready() -> void:
 		label.text = "Unable to load map: %s" % map_id
 		label.add_theme_font_override("font", _font)
 		add_child(label)
+		_load_failed = true
 		return
 	_debug_overlay.race = self
 	_map_sprite.texture = _sim.map_data.background_texture
@@ -140,7 +143,12 @@ func _update_camera() -> void:
 	_camera.position = off
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	if _load_failed:
+		_load_failed_ms += delta * 1000.0
+		if _load_failed_ms > 2000.0:
+			get_tree().change_scene_to_file("res://scenes/menu.tscn")
+		return
 	if _sim == null or _sim.cars.is_empty() or _paused:
 		return
 	var input := {"up": Input.is_action_pressed("p1_up"), "down": Input.is_action_pressed("p1_down"), "left": Input.is_action_pressed("p1_left"), "right": Input.is_action_pressed("p1_right")}
